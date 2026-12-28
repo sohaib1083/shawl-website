@@ -1,0 +1,146 @@
+[
+ {
+  "id": "noor-pashmina",
+  "name": "Noor Pashmina",
+  "category": "Pashmina",
+  "price": 14500,
+  "blurb": "Featherlight, soft against the skin, warm without weight. Hand-finished edges.",
+  "fabric": "Pashmina blend",
+  "size": "70 x 200 cm",
+  "photos": [
+   "/shawls/noor-pashmina.jpg"
+  ]
+ },
+ {
+  "id": "shehzadi-wedding",
+  "name": "Shehzadi Zari Wrap",
+  "category": "Wedding",
+  "price": 18900,
+  "blurb": "Gold zari border on deep ruby. Made for the walk to the stage.",
+  "fabric": "Silk wool, zari",
+  "size": "90 x 220 cm",
+  "photos": [
+   "/shawls/shehzadi-wedding.jpg"
+  ]
+ },
+ {
+  "id": "chinar-kashmiri",
+  "name": "Chinar Kashmiri Embroidery",
+  "category": "Embroidered",
+  "price": 12900,
+  "blurb": "Fine needle chinar leaves worked by hand along the whole border.",
+  "fabric": "Fine wool",
+  "size": "80 x 200 cm",
+  "photos": [
+   "/shawls/chinar-kashmiri.jpg"
+  ]
+ },
+ {
+  "id": "midnight-jamawar",
+  "name": "Midnight Jamawar",
+  "category": "Pashmina",
+  "price": 16900,
+  "blurb": "Dense woven paisley in midnight blue and antique gold.",
+  "fabric": "Jamawar weave",
+  "size": "75 x 200 cm",
+  "photos": [
+   "/shawls/midnight-jamawar.jpg"
+  ]
+ },
+ {
+  "id": "saffron-phulkari",
+  "name": "Saffron Phulkari",
+  "category": "Embroidered",
+  "price": 7900,
+  "blurb": "Bright geometric phulkari stitching. Happy on a grey winter day.",
+  "fabric": "Cotton wool",
+  "size": "85 x 210 cm",
+  "photos": [
+   "/shawls/saffron-phulkari.jpg"
+  ]
+ },
+ {
+  "id": "ivory-bridal",
+  "name": "Ivory Bridal Wrap",
+  "category": "Wedding",
+  "price": 21500,
+  "blurb": "Ivory with soft gold jaali work. Light enough to wear all evening.",
+  "fabric": "Silk blend",
+  "size": "90 x 220 cm",
+  "photos": [
+   "/shawls/ivory-bridal.jpg"
+  ]
+ },
+ {
+  "id": "sage-everyday",
+  "name": "Sage Everyday Wool",
+  "category": "Everyday Wool",
+  "price": 4200,
+  "blurb": "A plain sage wool shawl with a woven border. Throw it on and go.",
+  "fabric": "Merino wool",
+  "size": "80 x 200 cm",
+  "photos": [
+   "/shawls/sage-everyday.jpg"
+  ]
+ },
+ {
+  "id": "charcoal-gents",
+  "name": "Charcoal Gents Shawl",
+  "category": "Gents",
+  "price": 6900,
+  "blurb": "Heavy charcoal wool with a simple tonal stripe. Warm at the mosque and the office.",
+  "fabric": "Heavy wool",
+  "size": "100 x 230 cm",
+  "photos": [
+   "/shawls/charcoal-gents.jpg"
+  ]
+ },
+ {
+  "id": "rose-kani",
+  "name": "Rose Kani Weave",
+  "category": "Pashmina",
+  "price": 24500,
+  "blurb": "Slow kani weaving in dusty rose. One shawl takes weeks to make.",
+  "fabric": "Kani weave",
+  "size": "70 x 200 cm",
+  "photos": [
+   "/shawls/rose-kani.jpg"
+  ]
+ },
+ {
+  "id": "indigo-block",
+  "name": "Indigo Block Print",
+  "category": "Everyday Wool",
+  "price": 4900,
+  "blurb": "Hand block printed florals on soft indigo wool.",
+  "fabric": "Printed wool",
+  "size": "80 x 200 cm",
+  "photos": [
+   "/shawls/indigo-block.jpg"
+  ]
+ },
+ {
+  "id": "camel-gents",
+  "name": "Camel Wool Gents Wrap",
+  "category": "Gents",
+  "price": 7400,
+  "blurb": "Classic camel with a woven check border. Gifts well.",
+  "fabric": "Heavy wool",
+  "size": "100 x 230 cm",
+  "photos": [
+   "/shawls/camel-gents.jpg"
+  ]
+ },
+ {
+  "id": "peacock-sozni",
+  "name": "Peacock Sozni",
+  "category": "Embroidered",
+  "price": 15900,
+  "blurb": "Teal sozni embroidery in thread colours that catch the light.",
+  "fabric": "Fine wool",
+  "size": "80 x 200 cm",
+  "photos": [
+   "/shawls/peacock-sozni.jpg"
+  ]
+ }
+]

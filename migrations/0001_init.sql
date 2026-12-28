@@ -1,0 +1,15 @@
+CREATE TABLE IF NOT EXISTS products (id TEXT PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL, stock INTEGER NOT NULL DEFAULT 5, hidden INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, created INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'new', name TEXT, phone TEXT, city TEXT, address TEXT, note TEXT, pay TEXT, items TEXT NOT NULL, subtotal INTEGER, delivery INTEGER, total INTEGER);
+CREATE INDEX IF NOT EXISTS orders_created ON orders(created DESC);
+INSERT INTO products(id,name,price,stock) VALUES('noor-pashmina','Noor Pashmina',14500,5);
+INSERT INTO products(id,name,price,stock) VALUES('shehzadi-wedding','Shehzadi Zari Wrap',18900,5);
+INSERT INTO products(id,name,price,stock) VALUES('chinar-kashmiri','Chinar Kashmiri Embroidery',12900,5);
+INSERT INTO products(id,name,price,stock) VALUES('midnight-jamawar','Midnight Jamawar',16900,5);
+INSERT INTO products(id,name,price,stock) VALUES('saffron-phulkari','Saffron Phulkari',7900,5);
+INSERT INTO products(id,name,price,stock) VALUES('ivory-bridal','Ivory Bridal Wrap',21500,5);
+INSERT INTO products(id,name,price,stock) VALUES('sage-everyday','Sage Everyday Wool',4200,5);
+INSERT INTO products(id,name,price,stock) VALUES('charcoal-gents','Charcoal Gents Shawl',6900,5);
+INSERT INTO products(id,name,price,stock) VALUES('rose-kani','Rose Kani Weave',24500,5);
+INSERT INTO products(id,name,price,stock) VALUES('indigo-block','Indigo Block Print',4900,5);
+INSERT INTO products(id,name,price,stock) VALUES('camel-gents','Camel Wool Gents Wrap',7400,5);
+INSERT INTO products(id,name,price,stock) VALUES('peacock-sozni','Peacock Sozni',15900,5);

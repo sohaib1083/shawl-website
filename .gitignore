@@ -1,0 +1,7 @@
+.admin-*
+.dev.vars
+.wrangler
+node_modules
+dist
+*.tsbuildinfo
+__pycache__

@@ -1,0 +1,8 @@
+name = "zarbaft"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-10-08"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "zarbaft"
+database_id = "e9fc2814-66bf-4f3d-adaa-bfb19edfaed2"
