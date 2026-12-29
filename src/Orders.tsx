@@ -127,12 +127,13 @@ export function OrderPage({ s, id, q }: { s: Store; id: string; q: URLSearchPara
 
 export function Orders({ s, start = '' }: { s: Store; start?: string }) {
   useTitle('My orders')
-  const [list, setList] = useState<Order[] | null>(null), [id, setId] = useState(start), [ph, setPh] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(false)
-  useEffect(() => { let on = true; void Promise.all(s.orders.map(o => call<Order>('track', o))).then(r => { if (on) setList(r.flatMap(x => x.ok ? [x.d] : [])) }); return () => { on = false } }, [])
+  const [list, setList] = useState<Order[] | null>(null), [id, setId] = useState(start), [ph, setPh] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(false), [cut, setCut] = useState(false)
+  useEffect(() => { let on = true; void Promise.all(s.orders.map(o => call<Order>('track', o))).then(r => { if (!on) return; setCut(r.some(x => !x.ok && x.offline)); setList(r.flatMap(x => x.ok ? [x.d] : [])) }); return () => { on = false } }, [])
   return <main className="wrap page"><h1>My orders</h1>
     {list === null && s.orders.length > 0 && <p className="mut" role="status">Loading your orders</p>}
     {list && list.length > 0 && <ul className="orderlist">{list.sort((a, b) => b.created - a.created).map(o => <li key={o.id}><A to={'/order/' + o.id}><span><b>{o.id}</b><small className="mut">{day(o.created)}</small>{s.news.includes(o.id) && <small className="upd">New update</small>}</span><span className="names">{o.items.map(i => i.name).join(', ')}</span><span className={'st ' + o.status}>{LABEL[o.status]}</span><b>{rs(o.total)}</b></A></li>)}</ul>}
-    {(!s.orders.length || (list && !list.length)) && <p className="mut">Orders you place on this device show up here on their own.</p>}
+    {cut && <p className="notice">No connection. Your orders are safe, and show up here once you are online.</p>}
+    {!cut && (!s.orders.length || (list && !list.length)) && <p className="mut">Orders you place on this device show up here on their own.</p>}
     {list && list.some(o => !['delivered', 'cancelled'].includes(o.status)) && <Alerts s={s} />}
     <form className="find" onSubmit={async e => { e.preventDefault(); setErr(''); setBusy(true); const r = await call<Order>('track', { id, phone: ph }); setBusy(false); if (r.ok) { s.keepOrder(r.d); go('/order/' + r.d.id) } else setErr(r.error) }}>
       <h2>Find an order</h2><p className="mut">Ordered on another phone or computer? Enter the order number and the mobile number you used.</p>
@@ -147,10 +148,11 @@ export function Help({ s }: { s: { settings: Settings } }) {
   return <main className="wrap page help"><h1>Help</h1>
     <section id="delivery"><h2>Delivery</h2><p>We deliver anywhere in Pakistan. Your parcel is booked with a courier once your order is confirmed. Delivery is {rs(t.deliveryFee)}{t.freeOver > 0 && `, and free on orders over ${rs(t.freeOver)}`}.</p></section>
     <section id="track"><h2>Following your order</h2><p>Open <A to="/orders">My orders</A>. Orders placed on the same device are already there. On another device, enter your order number and mobile number. You can cancel until we confirm the order.</p><p>Turn on notifications on your order page, and this phone or computer tells you when the parcel is confirmed, sent and delivered.{t.email && ' If you leave your email at checkout, we email you at each step too.'}</p></section>
+    <section id="app"><h2>The app</h2><p>You can keep Zarqoon on your home screen like any other app. <A to="/app">See how</A>.</p></section>
     <section id="payment"><h2>Payment</h2><p>Pay cash to the rider.{t.card && ' If you choose card, we send you a payment link on WhatsApp.'} We never ask for your card number or PIN on WhatsApp or by phone.</p></section>
     <section id="returns"><h2>Exchange and returns</h2><p>If your shawl arrives damaged, or is not what you ordered, message us on WhatsApp within 3 days with a photo. We will exchange it or refund you. The shawl must be unworn, with its packing. Custom made shawls cannot be returned unless they are faulty.</p></section>
     <section id="care"><h2>Caring for your shawl</h2><p>Dry clean silk blend, pashmina and embroidered pieces. Wool shawls can be hand washed in cold water with a mild wool wash, pressed gently in a towel and dried flat in the shade.</p><p>In summer, fold it loosely in its cloth pouch with a few cedar balls or neem leaves, away from damp and direct sun.</p></section>
-    <section id="privacy"><h2>Privacy</h2><p>We keep your name, mobile number and address only to deliver your order and help you with it. We share them only with the courier. If you give us your email, or turn on notifications, we use them only for your orders. Your bag, saved shawls and order list are kept on your own device. You can turn notifications off on your order page. There is no advertising or tracking code on this site.</p></section>
+    <section id="privacy"><h2>Privacy</h2><p>We keep your name, mobile number and address only to deliver your order and help you with it. We share them only with the courier. If you give us your email, or turn on notifications, we use them only for your orders. Your bag, saved shawls and order list are kept on your own device, with a copy of the shop's pages and photos so it opens without internet. You can turn notifications off on your order page. There is no advertising or tracking code on this site.</p></section>
     <section id="contact"><h2>Contact</h2><p>WhatsApp or call <a href={'tel:+' + t.whatsapp}>+{t.whatsapp}</a>. Email <a href="mailto:zarqoon.info@gmail.com">zarqoon.info@gmail.com</a>. Instagram <a href="https://instagram.com/zarqoonofficial.pk" target="_blank" rel="noreferrer">@zarqoonofficial.pk</a>.</p><a className="btn" href={wa(t, 'Hello, I need help.')} target="_blank" rel="noreferrer">Message us on WhatsApp</a></section>
   </main>
 }

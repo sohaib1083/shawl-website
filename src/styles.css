@@ -104,6 +104,7 @@ ol.line{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr
 .review{padding:14px 0 22px}.review legend{font:500 16px Jost}.rate{display:flex}.rate label{position:relative;font-size:30px;line-height:1;color:#cdbfa9;margin:0;padding:4px;cursor:pointer}.rate label.on{color:var(--gold)}.rate input{position:absolute;inset:0;opacity:0;cursor:pointer}.rate label:has(:focus-visible){outline:2px solid var(--ruby)}.review .btn{margin-top:10px}
 .help{max-width:820px}.help section{margin-top:40px}.help h2{margin-bottom:8px}.help .btn{margin-top:16px}
 .foot{position:relative;background:var(--paper)}.foot .wrap{display:grid;grid-template-columns:1.600fr 1fr 1fr auto;gap:32px;padding-top:48px;padding-bottom:56px}.foot nav{display:flex;flex-direction:column;gap:4px}.foot a{text-decoration:none;padding:5px 0}.foot a:hover{color:var(--ruby)}.foot p{margin-top:8px}
+.head nav a.inmenu{display:none}.offline{position:fixed;left:20px;bottom:20px;z-index:17;max-width:420px;margin:0;padding:12px 18px;background:var(--ruby);color:#f6efe6;font-size:15px}body:has(.offline) .wabtn{display:none}.steps{margin:0;padding-left:22px}.steps li{padding:4px 0}.steps+p{margin-top:12px}
 .wabtn{position:fixed;right:20px;bottom:20px;z-index:15;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#1f7a45;color:#fff}
 /* illustrated scenes */
 .moon{animation:glow 4s ease-in-out infinite alternate}@keyframes glow{to{opacity:.7;transform:scale(1.06);transform-origin:310px 70px}}
@@ -136,7 +137,7 @@ ol.line{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr
  .pdp,.checkout{grid-template-columns:1fr}.gallery{position:static;margin:0 -18px}.mainpic .pic{max-height:none}.thumbs{padding:0 18px}.checkout aside{margin:0 -18px;padding:26px 18px}
  .stickybuy{position:fixed;left:0;right:0;bottom:0;z-index:16;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 18px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line)}.stickybuy .btn{flex:1;max-width:220px}.wabtn{bottom:88px;right:14px}
  ol.line{grid-auto-flow:row;gap:0}.line li{padding:0 0 22px 32px}.line li::before{left:8px;right:auto;top:14px;bottom:-4px;width:2px;height:auto}.line li::after{left:2px;top:5px}
- .toasts{right:12px;left:12px;width:auto}.orderlist a{grid-template-columns:1fr auto;gap:4px 12px}.orderlist .names{order:3}.orderlist a>b{order:4}.wabtn.away{display:none}.page .tools{gap:14px}.sel select{max-width:150px}.foot .wrap{grid-template-columns:1fr 1fr}.foot .wrap>:first-child,.foot .wrap>:last-child{grid-column:1/-1}}
+ .toasts{right:12px;left:12px;width:auto}.head nav a.inmenu{display:block}.offline{right:12px;left:12px;bottom:88px;max-width:none}.orderlist a{grid-template-columns:1fr auto;gap:4px 12px}.orderlist .names{order:3}.orderlist a>b{order:4}.wabtn.away{display:none}.page .tools{gap:14px}.sel select{max-width:150px}.foot .wrap{grid-template-columns:1fr 1fr}.foot .wrap>:first-child,.foot .wrap>:last-child{grid-column:1/-1}}
 @media(max-height:620px) and (min-width:761px){.shot .ur{display:none}}
 @media(max-width:420px){.two{grid-template-columns:1fr;gap:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}

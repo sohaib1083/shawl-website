@@ -23,3 +23,9 @@ def until(pg, js, ms=8000):  # polls from here, because the site's security poli
         if pg.evaluate(js): return True
         pg.wait_for_timeout(100)
     return False
+# ---- used by the app and offline parts ----
+LAPTOP = dict(viewport={'width': 1366, 'height': 768}); PHONE = dict(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
+CACHED = "caches.keys().then(ks=>Promise.all(ks.map(k=>caches.open(k).then(c=>c.keys()).then(l=>l.map(r=>new URL(r.url).pathname))))).then(a=>a.flat())"
+ASK = "const e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=async()=>{window.__asked=1};e.userChoice=Promise.resolve({outcome:'accepted'});dispatchEvent(e)"
+def ready(pg): pg.evaluate('navigator.serviceWorker.ready.then(()=>1)'); return until(pg, '!!navigator.serviceWorker.controller') and until(pg, f"{CACHED}.then(l=>l.includes('/')&&l.includes('/api/store')&&l.some(p=>p.endsWith('.js'))&&l.some(p=>p.endsWith('.css')))")

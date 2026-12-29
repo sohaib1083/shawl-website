@@ -12,7 +12,8 @@ export const Icon = ({ n, fill }: { n: string; fill?: boolean }) => <svg classNa
 
 export function Pic({ p, i = 0, eager, className }: { p: Shawl; i?: number; eager?: boolean; className?: string }) {
   const [bad, setBad] = useState(false); const src = p.photos[i]
-  if (!src || bad) return <span className={'pic nopic ' + (className ?? '')}>Photo coming soon</span>
+  useEffect(() => { if (!bad) return; const f = () => setBad(false); addEventListener('online', f); return () => removeEventListener('online', f) }, [bad]) // try again once the internet is back
+  if (!src || bad) return <span className={'pic nopic ' + (className ?? '')}>{src && !navigator.onLine ? 'This photo needs internet' : 'Photo coming soon'}</span>
   return <img className={'pic ' + (className ?? '')} src={src} alt={p.name} width={1024} height={1280} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setBad(true)} />
 }
 export const Stars = ({ v }: { v: number }) => <span className="stars" role="img" aria-label={`${v} out of 5 stars`}><i style={{ width: v * 20 + '%' }}>★★★★★</i>★★★★★</span>

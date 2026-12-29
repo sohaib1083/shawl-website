@@ -72,9 +72,13 @@ function alertBox() {
   }
   const draw = () => box.replaceChildren(E('div', { className: 'row sp' }, E('div', {}, E('b', { textContent: pushOn() ? 'Order alerts are on for this device' : 'Order alerts on this device' }),
     E('p', { className: 'mut small', textContent: canPush ? (Notification.permission === 'denied' ? 'Notifications are blocked for this site. Allow them in the browser settings, then reload.' : 'You get a notification for every new order, also when this page is closed. Turn it on once on each phone and laptop.') : 'On iPhone, tap Share, then Add to Home Screen. Open Zarqoon admin from there to turn on alerts.' })),
-    canPush && Notification.permission !== 'denied' ? pushOn() ? E('div', { className: 'row' }, E('button', { textContent: 'Send a test', onclick: flip(true) }), E('button', { className: 'txt', textContent: 'Turn off', onclick: flip(false) })) : E('button', { className: 'go', textContent: 'Turn on alerts', onclick: flip(true) }) : null), msg)
+    canPush && Notification.permission !== 'denied' ? pushOn() ? E('div', { className: 'row' }, E('button', { textContent: 'Send a test', onclick: flip(true) }), E('button', { className: 'txt', textContent: 'Turn off', onclick: flip(false) })) : E('button', { className: 'go', textContent: 'Turn on alerts', onclick: flip(true) }) : null), msg, install)
   draw(); return box
 }
+// Admin as an app: Chrome and Edge tell us when it can be installed.
+let ask = null; const install = E('button', { textContent: 'Install admin as an app', hidden: true, onclick: async () => { const a = ask; ask = null; install.hidden = true; if (a) await a.prompt() } })
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; install.hidden = false })
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {})
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'order') watch() })
 document.addEventListener('visibilitychange', () => { if (!document.hidden) watch() })
 
