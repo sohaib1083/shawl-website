@@ -1,6 +1,6 @@
-export interface Env { DB: D1Database; ADMIN_PASSWORD: string; ASSETS: Fetcher }
+export interface Env { DB: D1Database; ADMIN_PASSWORD: string; FRONT_KEY?: string; SITE_URL?: string; VAPID_KEY?: string; PUSH_TEST?: string; SMTP_TEST?: string; ASSETS: Fetcher }
 export type Line = { id: string; name: string; price: number; qty: number }
-export type Order = { id: string; created: number; status: string; name: string; phone: string; city: string; address: string; note: string; pay: string; items: string; subtotal: number; delivery: number; total: number; token: string; coupon: string; discount: number; courier: string; tracking: string; paid: number }
+export type Order = { id: string; created: number; status: string; name: string; phone: string; email: string; city: string; address: string; note: string; pay: string; items: string; subtotal: number; delivery: number; total: number; token: string; coupon: string; discount: number; courier: string; tracking: string; paid: number }
 export const STATUS = ['new', 'confirmed', 'shipped', 'delivered', 'cancelled'] as const
 
 export const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } })
@@ -15,7 +15,7 @@ export function phone(v: unknown) {
 }
 
 // ---- settings the owner can edit in /admin ----
-export const DEFAULTS = { whatsapp: '923330220803', delivery_fee: '300', free_over: '10000', announcement: 'Preview store. Product photos are samples for now.', paused: '0', card: '1', alert_topic: '' }
+export const DEFAULTS = { whatsapp: '923330220803', delivery_fee: '250', free_over: '5000', announcement: 'Preview of the new Zarqoon site. To buy today, visit zarqoonofficial.com', paused: '0', card: '1', mail_user: '', mail_pass: '', mail_to: '', mail_error: '' }
 export type Settings = typeof DEFAULTS
 export async function settings(env: Env): Promise<Settings> {
   const { results } = await env.DB.prepare('SELECT key, value FROM settings').all<{ key: string; value: string }>()
@@ -39,7 +39,9 @@ export async function isAdmin(req: Request, env: Env) {
 export const passwordOk = async (given: string, env: Env) => !!env.ADMIN_PASSWORD && same(await sign('pw', given), await sign('pw', env.ADMIN_PASSWORD))
 
 // ---- rate limit: at most `max` hits per key per window ----
-export const ip = (r: Request) => r.headers.get('cf-connecting-ip') || 'local'
+// Visitors on the Vercel address arrive through one shared machine; only our own front, which knows FRONT_KEY, may say who the visitor is.
+export const ip = (r: Request, env: Env) => (env.FRONT_KEY && same(r.headers.get('x-front-key') || '', env.FRONT_KEY) && (r.headers.get('x-vercel-forwarded-for') || r.headers.get('x-forwarded-for') || '').split(',')[0]!.trim()) || r.headers.get('cf-connecting-ip') || 'local'
+export const site = (r: Request, env: Env) => env.SITE_URL || new URL(r.url).origin
 export async function limited(env: Env, k: string, max: number, windowS: number) {
   const now = Date.now()
   const r = await env.DB.prepare('INSERT INTO hits(k,n,until) VALUES(?1,1,?2) ON CONFLICT(k) DO UPDATE SET n = CASE WHEN until < ?3 THEN 1 ELSE n + 1 END, until = CASE WHEN until < ?3 THEN ?2 ELSE until END RETURNING n')
@@ -66,7 +68,7 @@ export async function publicOrder(env: Env, o: Order) {
   const [ev, rv] = await env.DB.batch<any>([
     env.DB.prepare('SELECT status, at FROM order_events WHERE order_id = ? ORDER BY id').bind(o.id),
     env.DB.prepare('SELECT product_id FROM reviews WHERE order_id = ?').bind(o.id)])
-  return { id: o.id, token: o.token, created: o.created, status: o.status, name: o.name, phone: o.phone, city: o.city, address: o.address, note: o.note, pay: o.pay, paid: o.paid, items: JSON.parse(o.items) as Line[], subtotal: o.subtotal, discount: o.discount, coupon: o.coupon, delivery: o.delivery, total: o.total, courier: o.courier, tracking: o.tracking, events: ev!.results, reviewed: rv!.results.map((r: any) => r.product_id) }
+  return { id: o.id, token: o.token, created: o.created, status: o.status, name: o.name, phone: o.phone, email: o.email, city: o.city, address: o.address, note: o.note, pay: o.pay, paid: o.paid, items: JSON.parse(o.items) as Line[], subtotal: o.subtotal, discount: o.discount, coupon: o.coupon, delivery: o.delivery, total: o.total, courier: o.courier, tracking: o.tracking, events: ev!.results, reviewed: rv!.results.map((r: any) => r.product_id) }
 }
 
 // Status change with stock and coupon moved in the same transaction. Returns an error text, or ''.

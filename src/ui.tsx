@@ -6,6 +6,7 @@ export function A({ to, ...p }: { to: string } & React.AnchorHTMLAttributes<HTML
 }
 const PATHS: Record<string, string> = {
   heart: 'M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.400 12 20 12 20Z', bag: 'M5 8h14l-1 12H6L5 8Zm4 0V6.500a3 3 0 0 1 6 0V8', x: 'M6 6l12 12M18 6 6 18',
+  bell: 'M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15L6 16.500ZM10 20.500a2 2 0 0 0 4 0',
   search: 'M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13Zm5-1.500L20 20', box: 'M4 8l8-4 8 4v8l-8 4-8-4V8Zm0 0 8 4 8-4M12 12v8', check: 'M5 12.500l4.500 4.500L19 7.500', chat: 'M4 20l1.300-4A8 8 0 1 1 8.500 19L4 20Z', menu: 'M4 8h16M4 16h16' }
 export const Icon = ({ n, fill }: { n: string; fill?: boolean }) => <svg className="icon" viewBox="0 0 24 24" fill={fill ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={PATHS[n]} /></svg>
 
@@ -20,10 +21,10 @@ export const Price = ({ p }: { p: Shawl }) => <span className="price">{rs(p.pric
 export function Card({ p, s, onAdd }: { p: Shawl; s: Store; onAdd: (id: string) => void }) {
   const out = p.stock === 0, saved = s.saved.includes(p.id)
   return <article className="card">
-    <A to={'/product/' + p.id} className="cardpic"><Pic p={p} />{out ? <span className="flag">Sold out</span> : !!p.was && p.was > p.price ? <span className="flag sale">Sale</span> : null}</A>
+    <A to={'/product/' + p.id} className="cardpic" onClick={e => { (e.currentTarget.firstElementChild as HTMLElement).style.setProperty('view-transition-name', 'shot') }}><Pic p={p} />{out ? <span className="flag">Sold out</span> : !!p.was && p.was > p.price ? <span className="flag sale">Sale</span> : null}</A>
     <button className={'heart' + (saved ? ' on' : '')} aria-pressed={saved} aria-label={(saved ? 'Remove from saved: ' : 'Save: ') + p.name} onClick={() => s.toggleSaved(p.id)}><Icon n="heart" fill={saved} /></button>
-    <h3><A to={'/product/' + p.id}>{p.name}</A></h3>
-    <p className="mut">{p.fabric}{p.rating && <> · <Stars v={p.rating.avg} /></>}</p>
+    <h3><A to={'/product/' + p.id}>{p.name.replace('Zarqoon e ', '')}</A></h3>
+    <p className="mut">{p.swatch && <i className="dia" style={{ background: p.swatch }} />}{p.fabric}{p.rating && <> · <Stars v={p.rating.avg} /></>}</p>
     <div className="cardrow"><Price p={p} /><button className="link" disabled={out} onClick={() => onAdd(p.id)} aria-label={`Add ${p.name} to bag`}>{out ? 'Sold out' : 'Add to bag'}</button></div>
     {!out && p.stock !== undefined && p.stock <= 3 && <p className="low">Only {p.stock} left</p>}
   </article>

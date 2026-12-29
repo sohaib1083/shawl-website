@@ -4,7 +4,7 @@ const $ = s => document.querySelector(s)
 const E = (t, p = {}, ...kids) => { const e = document.createElement(t); for (const [k, v] of Object.entries(p)) k in e && k !== 'list' ? e[k] = v : e.setAttribute(k, v); e.append(...kids.flat().filter(k => k != null && k !== false)); return e }
 const rs = n => 'Rs ' + Number(n).toLocaleString('en-US')
 const when = t => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
-let T = sessionStorage.getItem('zt') || '', tab = 'Orders', timer, known = null, filter = 'open', find = ''
+let T = sessionStorage.getItem('zt') || '', tab = 'Orders', timer, known = null, fresh = 0, filter = 'open', find = ''
 
 async function api(path, method = 'GET', data) {
   const raw = data instanceof Blob
@@ -14,7 +14,7 @@ async function api(path, method = 'GET', data) {
   if (!r.ok) throw new Error(d.error || 'Something went wrong.')
   return d
 }
-function signOut() { T = ''; sessionStorage.removeItem('zt'); $('#app').hidden = true; $('#login').hidden = false; clearInterval(timer); known = null }
+function signOut() { T = ''; $('#toasts').replaceChildren(); sessionStorage.removeItem('zt'); $('#app').hidden = true; $('#login').hidden = false; clearInterval(timer); known = null }
 $('#out').onclick = signOut
 $('#login').onsubmit = async e => {
   e.preventDefault(); $('#le').textContent = ''
@@ -24,32 +24,67 @@ $('#login').onsubmit = async e => {
   T = d.token; sessionStorage.setItem('zt', T); $('#pw').value = ''; start()
 }
 const TABS = { Overview: overview, Orders: orders, Products: products, Coupons: coupons, Reviews: reviews, Settings: settings }
-function start() { $('#login').hidden = true; $('#app').hidden = false; show(tab); clearInterval(timer); timer = setInterval(watch, 30000) }
+function start() { $('#login').hidden = true; $('#app').hidden = false; show(tab); clearInterval(timer); timer = setInterval(watch, 20000)
+  if (pushOn()) sub().then(x => api('push', 'POST', { sub: x.toJSON(), quiet: true })).catch(() => {}) }
 async function show(t) {
-  tab = t; $('#tabs').replaceChildren(...Object.keys(TABS).map(k => E('button', { textContent: k, className: k === t ? 'on' : '', onclick: () => show(k) })))
+  tab = t; $('#tabs').replaceChildren(...Object.keys(TABS).map(k => E('button', { textContent: k, className: k === t ? 'on' : '', 'data-t': k, onclick: () => show(k) }))); count()
   $('#m').replaceChildren(E('p', { className: 'mut', textContent: 'Loading' }))
   try { const kids = await TABS[t](); if (tab === t) $('#m').replaceChildren(...kids) } catch (e) { $('#m').replaceChildren(E('p', { className: 'err', textContent: e.message })) }
 }
-// New orders: beep, tab title count and (if allowed) a desktop notification, while this page is open.
+// While this page is open: a message on the page and a short beep for each new or cancelled order. Notifications for a closed page come from sw.js.
 async function watch() {
+  if (!T) return
   try {
-    const os = await api('orders'), fresh = known && os.filter(o => !known.has(o.id)); mark(os)
-    if (fresh && fresh.length) {
-      if (window.Notification && Notification.permission === 'granted') new Notification('New order', { body: `${fresh[0].id}, ${rs(fresh[0].total)}` })
-      try { const c = new AudioContext(), o = c.createOscillator(), g = c.createGain(); o.connect(g).connect(c.destination); g.gain.value = .08; o.frequency.value = 880; o.start(); o.stop(c.currentTime + .25) } catch { /* sound is optional */ }
-      if (tab === 'Orders' && !document.activeElement.closest('.o')) show('Orders')
-    }
+    const os = await api('orders'), had = known; mark(os); if (!had) return
+    const news = os.filter(o => !had.has(o.id)), gone = os.filter(o => o.status === 'cancelled' && had.has(o.id) && had.get(o.id) !== 'cancelled')
+    if (!news.length && !gone.length) return
+    news.slice(0, 3).forEach(o => toast(`New order ${o.id}, ${rs(o.total)}`)); gone.slice(0, 3).forEach(o => toast(`Order ${o.id} was cancelled`))
+    if (news.length) try { const c = new AudioContext(), o = c.createOscillator(), g = c.createGain(); o.connect(g).connect(c.destination); g.gain.value = .08; o.frequency.value = 880; o.start(); o.stop(c.currentTime + .25) } catch { /* sound is optional */ }
+    if (tab === 'Orders' && !document.activeElement.closest('.o')) show('Orders')
   } catch { /* next round */ }
 }
-function mark(os) { known = new Set(os.map(o => o.id)); const n = os.filter(o => o.status === 'new').length; document.title = (n ? `(${n}) ` : '') + 'Zarbaft admin' }
+function toast(text) {
+  const t = E('div', { className: 'toast' }, E('b', { textContent: text }), E('button', { textContent: 'View', onclick: () => { t.remove(); filter = 'open'; find = ''; show('Orders') } }), E('button', { className: 'txt', textContent: 'Close', onclick: () => t.remove() }))
+  $('#toasts').prepend(t); while ($('#toasts').children.length > 4) $('#toasts').lastChild.remove()
+}
+function mark(os) { known = new Map(os.map(o => [o.id, o.status])); fresh = os.filter(o => o.status === 'new').length; document.title = (fresh ? `(${fresh}) ` : '') + 'Zarqoon admin'; count() }
+function count() { const b = $('#tabs [data-t=Orders]'); if (b) b.replaceChildren('Orders', ...(fresh ? [E('i', { className: 'n', textContent: fresh, ariaLabel: fresh + ' new' })] : [])) }
+
+// Notifications on this phone or computer, also when admin is closed.
+const canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
+const pushOn = () => canPush && Notification.permission === 'granted' && localStorage.getItem('zq.admin-alerts') === '1'
+async function sub() {
+  const { key } = await api('push'); if (!key) throw new Error('Alerts are not set up on the server yet.')
+  await navigator.serviceWorker.register('/sw.js'); const reg = await navigator.serviceWorker.ready, want = Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))
+  const had = await reg.pushManager.getSubscription(), k = had && had.options.applicationServerKey
+  if (k && String(new Uint8Array(k)) === String(want)) return had
+  if (had) await had.unsubscribe()
+  return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: want })
+}
+function alertBox() {
+  const box = E('div', { className: 'box alerts' }), msg = E('span', { className: 'small', role: 'status' })
+  const flip = on => async e => {
+    e.target.disabled = true; msg.className = 'small'; msg.textContent = 'One moment'
+    try {
+      if (on && await Notification.requestPermission() !== 'granted') throw new Error('The browser did not allow notifications. Allow them for this site in the browser settings.')
+      await api('push', 'POST', { sub: (await sub()).toJSON(), off: !on }); localStorage.setItem('zq.admin-alerts', on ? '1' : '0'); msg.textContent = on ? 'A test alert is on its way to this device.' : ''; draw()
+    } catch (x) { msg.className = 'small err'; msg.textContent = x.name === 'NotAllowedError' || x.name === 'AbortError' ? 'The browser did not allow notifications here.' : x.message; e.target.disabled = false }
+  }
+  const draw = () => box.replaceChildren(E('div', { className: 'row sp' }, E('div', {}, E('b', { textContent: pushOn() ? 'Order alerts are on for this device' : 'Order alerts on this device' }),
+    E('p', { className: 'mut small', textContent: canPush ? (Notification.permission === 'denied' ? 'Notifications are blocked for this site. Allow them in the browser settings, then reload.' : 'You get a notification for every new order, also when this page is closed. Turn it on once on each phone and laptop.') : 'On iPhone, tap Share, then Add to Home Screen. Open Zarqoon admin from there to turn on alerts.' })),
+    canPush && Notification.permission !== 'denied' ? pushOn() ? E('div', { className: 'row' }, E('button', { textContent: 'Send a test', onclick: flip(true) }), E('button', { className: 'txt', textContent: 'Turn off', onclick: flip(false) })) : E('button', { className: 'go', textContent: 'Turn on alerts', onclick: flip(true) }) : null), msg)
+  draw(); return box
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'order') watch() })
+document.addEventListener('visibilitychange', () => { if (!document.hidden) watch() })
 
 async function overview() {
-  const [os, ps] = await Promise.all([api('orders'), api('products')]); mark(os)
+  const [os, ps, st] = await Promise.all([api('orders'), api('products'), api('settings')]); mark(os)
   const good = os.filter(o => o.status !== 'cancelled'), since = d => good.filter(o => o.created > Date.now() - d * 864e5), sum = l => l.reduce((t, o) => t + o.total, 0)
   const sold = {}; good.forEach(o => JSON.parse(o.items).forEach(i => sold[i.name] = (sold[i.name] || 0) + i.qty))
   const top = Object.entries(sold).sort((a, b) => b[1] - a[1]).slice(0, 5), low = ps.filter(p => !p.hidden && p.stock <= 2)
   const tile = (h, b, s) => E('div', { className: 'tile' }, E('span', { className: 'mut', textContent: h }), E('b', { textContent: b }), E('span', { className: 'mut small', textContent: s }))
-  return [E('div', { className: 'tiles' }, tile('Last 24 hours', since(1).length + ' orders', rs(sum(since(1)))), tile('Last 7 days', since(7).length + ' orders', rs(sum(since(7)))), tile('Last 30 days', since(30).length + ' orders', rs(sum(since(30)))),
+  return [st.mail_error ? E('p', { className: 'err', style: 'margin-bottom:16px', textContent: 'The last order email was not sent. ' + st.mail_error }) : '', E('div', { className: 'tiles' }, tile('Last 24 hours', since(1).length + ' orders', rs(sum(since(1)))), tile('Last 7 days', since(7).length + ' orders', rs(sum(since(7)))), tile('Last 30 days', since(30).length + ' orders', rs(sum(since(30)))),
     tile('Waiting for you', String(os.filter(o => o.status === 'new').length), 'new orders'), tile('Not paid yet', rs(sum(good.filter(o => !o.paid))), 'cash still to collect')),
     E('h3', { textContent: 'Best sellers' }), ...(top.length ? top.map(([n, q]) => E('p', { textContent: `${n}: ${q} sold` })) : [E('p', { className: 'mut', textContent: 'No sales yet.' })]),
     E('h3', { textContent: 'Low stock' }), ...(low.length ? low.map(p => E('p', { textContent: `${p.name}: ${p.stock} left` })) : [E('p', { className: 'mut', textContent: 'Everything has 3 or more.' })])]
@@ -60,12 +95,11 @@ async function orders() {
   const list = E('div'), draw = () => { const w = find.toLowerCase(); const l = os.filter(o => (filter === 'all' || (filter === 'open' ? ['new', 'confirmed', 'shipped'].includes(o.status) : o.status === filter)) && `${o.id} ${o.name} ${o.phone} ${o.city} ${o.tracking}`.toLowerCase().includes(w)); list.replaceChildren(...(l.length ? l.map(card) : [E('p', { className: 'mut', textContent: os.length ? 'No orders match.' : 'No orders yet.' })])) }
   const sel = E('select', { ariaLabel: 'Show', onchange: () => { filter = sel.value; draw() } }, [['open', 'Open orders'], ['all', 'All orders'], ['new', 'New'], ['confirmed', 'Confirmed'], ['shipped', 'Shipped'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled']].map(([v, t]) => E('option', { value: v, textContent: t, selected: v === filter })))
   draw()
-  return [E('div', { className: 'row', style: 'margin-bottom:16px' }, sel, E('input', { type: 'search', placeholder: 'Name, phone, order or city', ariaLabel: 'Search orders', value: find, oninput: e => { find = e.target.value; draw() } }), E('button', { textContent: 'Download CSV', onclick: () => csv(os) }),
-    window.Notification && Notification.permission === 'default' ? E('button', { textContent: 'Alert me on this computer', onclick: async e => { await Notification.requestPermission(); e.target.remove() } }) : null), list]
+  return [E('div', { className: 'row', style: 'margin-bottom:16px' }, sel, E('input', { type: 'search', placeholder: 'Name, phone, order or city', ariaLabel: 'Search orders', value: find, oninput: e => { find = e.target.value; draw() } }), E('button', { textContent: 'Download CSV', onclick: () => csv(os) })), pushOn() ? '' : alertBox(), list]
 }
 function card(o) {
   const items = JSON.parse(o.items), link = `${location.origin}/order/${o.id}?t=${o.token}`, first = o.name.split(' ')[0]
-  const say = { new: `Hello ${first}, this is Zarbaft. We received your order ${o.id} for ${rs(o.total)}. Is the address correct: ${o.address}, ${o.city}?`, confirmed: `Hello ${first}, your order ${o.id} is confirmed. We are packing it now.`,
+  const say = { new: `Hello ${first}, this is Zarqoon. We received your order ${o.id} for ${rs(o.total)}. Is the address correct: ${o.address}, ${o.city}?`, confirmed: `Hello ${first}, your order ${o.id} is confirmed. We are packing it now.`,
     shipped: `Hello ${first}, your order ${o.id} is on its way${o.courier ? ' with ' + o.courier : ''}${o.tracking ? ', tracking number ' + o.tracking : ''}.${o.paid ? '' : ` Please keep ${rs(o.total)} ready.`}`, delivered: `Hello ${first}, we hope you love your shawl. You can leave a review here:`, cancelled: `Hello ${first}, your order ${o.id} is cancelled.` }[o.status]
   const msg = E('span', { className: 'small', role: 'status' })
   const save = async d => { try { await api('orders', 'PATCH', { id: o.id, ...d }); show('Orders') } catch (e) { msg.className = 'small err'; msg.textContent = e.message; sel.value = o.status } }
@@ -74,15 +108,15 @@ function card(o) {
   const box = E('article', { className: 'o ' + o.status }, E('div', { className: 'row sp' }, E('b', { textContent: o.id }), E('span', { className: 'mut small', textContent: when(o.created) }), sel),
     E('div', { className: 'items' }, items.map(i => E('div', { className: 'row sp' }, E('span', { textContent: `${i.qty} x ${i.name}` }), E('span', { textContent: rs(i.price * i.qty) }))), o.discount ? E('div', { className: 'row sp mut' }, E('span', { textContent: 'Code ' + o.coupon }), E('span', { textContent: '-' + rs(o.discount) })) : null,
       E('div', { className: 'row sp mut' }, E('span', { textContent: 'Delivery' }), E('span', { textContent: o.delivery ? rs(o.delivery) : 'Free' })), E('div', { className: 'row sp' }, E('b', { textContent: o.pay === 'card' ? 'Card, send a payment link' : 'Cash on delivery' }), E('b', { textContent: rs(o.total) }))),
-    E('p', {}, E('b', { textContent: o.name }), ` +${o.phone}`), E('p', { textContent: `${o.address}, ${o.city}` }), o.note ? E('p', { className: 'mut', textContent: 'Note: ' + o.note }) : null,
+    E('p', {}, E('b', { textContent: o.name }), ` +${o.phone}${o.email ? ', ' + o.email : ''}`), E('p', { textContent: `${o.address}, ${o.city}` }), o.note ? E('p', { className: 'mut', textContent: 'Note: ' + o.note }) : null,
     E('div', { className: 'row np', style: 'margin-top:12px' }, co, tr, E('button', { textContent: 'Save tracking', onclick: () => save({ courier: co.value, tracking: tr.value }) }), E('label', { className: 'ck' }, E('input', { type: 'checkbox', checked: !!o.paid, onchange: e => save({ paid: e.target.checked ? 1 : 0 }) }), 'Paid')),
     E('div', { className: 'row np', style: 'margin-top:10px' }, E('a', { className: 'btn', href: `https://wa.me/${o.phone}?text=${encodeURIComponent(say + '\n\n' + link)}`, target: '_blank', rel: 'noreferrer', textContent: 'WhatsApp customer' }), E('a', { className: 'btn', href: 'tel:+' + o.phone, textContent: 'Call' }), E('button', { textContent: 'Print slip', onclick: () => { box.classList.add('printing'); window.print(); box.classList.remove('printing') } }), msg))
   return box
 }
 function csv(os) {
   const safe = v => { let s = String(v ?? ''); if (/^[=+\-@\t]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"' } // stops a customer's text running as a formula in Excel
-  const rows = [['Order', 'Date', 'Status', 'Name', 'Phone', 'City', 'Address', 'Items', 'Subtotal', 'Discount', 'Delivery', 'Total', 'Payment', 'Paid', 'Courier', 'Tracking', 'Note'], ...os.map(o => [o.id, new Date(o.created).toISOString(), o.status, o.name, o.phone, o.city, o.address, JSON.parse(o.items).map(i => `${i.qty} x ${i.name}`).join('; '), o.subtotal, o.discount, o.delivery, o.total, o.pay, o.paid ? 'yes' : 'no', o.courier, o.tracking, o.note])]
-  const a = E('a', { href: URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(safe).join(',')).join('\r\n')], { type: 'text/csv' })), download: 'zarbaft-orders.csv' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+  const rows = [['Order', 'Date', 'Status', 'Name', 'Phone', 'City', 'Address', 'Items', 'Subtotal', 'Discount', 'Delivery', 'Total', 'Payment', 'Paid', 'Courier', 'Tracking', 'Note', 'Email'], ...os.map(o => [o.id, new Date(o.created).toISOString(), o.status, o.name, o.phone, o.city, o.address, JSON.parse(o.items).map(i => `${i.qty} x ${i.name}`).join('; '), o.subtotal, o.discount, o.delivery, o.total, o.pay, o.paid ? 'yes' : 'no', o.courier, o.tracking, o.note, o.email])]
+  const a = E('a', { href: URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(safe).join(',')).join('\r\n')], { type: 'text/csv' })), download: 'zarqoon-orders.csv' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000)
 }
 
 async function products() {
@@ -106,7 +140,7 @@ function edit(p, all) {
   const form = E('form', { className: 'f', onsubmit: async e => {
     e.preventDefault(); const d = Object.fromEntries(new FormData(form)); for (const k of ['price', 'was', 'stock']) d[k] = Number(d[k] || 0)
     try { await api('products', 'POST', { ...d, id: p.id, photos, hidden: d.hidden ? 1 : 0 }); show('Products') } catch (x) { msg.className = 'err'; msg.textContent = x.message } } },
-    inp('name', 'Name', { req: 1 }), inp('category', 'Type', { req: 1, list: 'cats' }), E('datalist', { id: 'cats' }, [...new Set(all.map(x => x.category))].map(c => E('option', { value: c }))), inp('price', 'Price (Rs)', { num: 1, req: 1 }), inp('was', 'Old price (0 for none)', { num: 1 }), inp('stock', 'Pieces in stock', { num: 1 }), inp('fabric', 'Fabric'), inp('size', 'Size'), inp('blurb', 'Description', { area: 1, w: 1 }),
+    inp('name', 'Name', { req: 1 }), inp('category', 'Women or Men', { req: 1, list: 'cats' }), E('datalist', { id: 'cats' }, [...new Set(all.map(x => x.category))].map(c => E('option', { value: c }))), inp('price', 'Price (Rs)', { num: 1, req: 1 }), inp('was', 'Old price (0 for none)', { num: 1 }), inp('stock', 'Pieces in stock', { num: 1 }), inp('grp', 'Design', { list: 'grps' }), E('datalist', { id: 'grps' }, [...new Set(all.map(x => x.grp).filter(Boolean))].map(c => E('option', { value: c }))), inp('colour', 'Colour name'), E('label', {}, 'Colour dot', E('input', { name: 'swatch', type: 'color', value: p.swatch || '#6d1730' })), inp('fabric', 'Fabric'), inp('size', 'Size'), inp('care', 'Care'), inp('blurb', 'Description', { area: 1, w: 1 }),
     E('div', { className: 'w' }, E('label', {}, 'Photos (the first one is shown in the shop)', up), ph), E('label', { className: 'ck w' }, E('input', { type: 'checkbox', name: 'hidden', checked: !!p.hidden }), 'Hide from the shop'),
     E('div', { className: 'row w' }, E('button', { className: 'go', textContent: 'Save' }), E('button', { type: 'button', textContent: 'Back', onclick: () => show('Products') }), p.id ? E('button', { type: 'button', className: 'txt', textContent: 'Delete', onclick: async () => { if (confirm(`Delete ${p.name} for good? Past orders keep its name.`)) { await api('products', 'DELETE', { id: p.id }); show('Products') } } }) : null), E('div', { className: 'w' }, msg))
   $('#m').replaceChildren(E('h2', { textContent: p.id ? 'Edit ' + p.name : 'Add a shawl' }), form)
@@ -130,8 +164,17 @@ async function settings() {
     E('label', { className: 'w' }, 'WhatsApp number', E('input', { name: 'whatsapp', type: 'tel', value: '0' + s.whatsapp.slice(2), required: true }), hint('Every WhatsApp button and order message in the shop goes to this number.')),
     E('label', {}, 'Delivery charge (Rs)', E('input', { name: 'delivery_fee', type: 'number', min: 0, value: s.delivery_fee, required: true })), E('label', {}, 'Free over (Rs, 0 for never)', E('input', { name: 'free_over', type: 'number', min: 0, value: s.free_over, required: true })),
     E('label', { className: 'w' }, 'Message at the top of the shop', E('input', { name: 'announcement', value: s.announcement, maxLength: 160 }), hint('Leave it empty to hide the bar.')),
-    E('label', { className: 'w' }, 'Phone alerts', E('input', { name: 'alert_topic', value: s.alert_topic, placeholder: 'zarbaft-orders-x7k2p9' }), hint('Optional. Install the free ntfy app, subscribe to a hard to guess name, and put the same name here. Alerts carry only the order number and total.')),
     E('label', { className: 'ck w' }, E('input', { type: 'checkbox', name: 'card', checked: s.card === '1' }), 'Offer card payment (you send a link on WhatsApp)'), E('label', { className: 'ck w' }, E('input', { type: 'checkbox', name: 'paused', checked: s.paused === '1' }), 'Stop taking orders for now'), E('div', { className: 'w' }, E('button', { className: 'go', textContent: 'Save settings' })), msg)
-  return [E('h2', { textContent: 'Settings' }), form]
+  const m2 = E('p', { role: 'status', className: s.mail_error ? 'err w' : 'w', textContent: s.mail_error ? 'The last email was not sent. ' + s.mail_error : '' })
+  const mail = E('form', { className: 'f', onsubmit: async e => {
+    e.preventDefault(); const d = Object.fromEntries(new FormData(mail)), go = mail.querySelector('.go'); go.disabled = true; m2.className = 'w'; m2.textContent = 'Sending a test email'
+    try { const n = await api('settings', 'POST', d); mail.mail_pass.value = ''; mail.mail_pass.placeholder = n.mail_ready ? 'Saved' : ''; if (!n.mail_user) { m2.textContent = 'Order emails are off.' } else { const r = await api('mail', 'POST', {}); m2.className = 'ok w'; m2.textContent = `Test email sent to ${r.to.join(', ')}. If it is in spam, mark it as not spam once.` } } catch (x) { m2.className = 'err w'; m2.textContent = x.message }
+    go.disabled = false } },
+    E('p', { className: 'w mut', textContent: 'You get an email for every new order. Customers who leave their email get one when the order is received, confirmed, sent, delivered or cancelled.' }),
+    E('label', {}, 'Gmail address of the shop', E('input', { name: 'mail_user', type: 'email', value: s.mail_user, placeholder: 'shop@gmail.com' }), hint('Emails are sent from this address. Leave it empty to turn emails off.')),
+    E('label', {}, 'App password', E('input', { name: 'mail_pass', type: 'password', autocomplete: 'new-password', placeholder: s.mail_ready ? 'Saved' : '' }), E('span', { className: 'mut small' }, '16 letters from ', E('a', { href: 'https://myaccount.google.com/apppasswords', target: '_blank', rel: 'noreferrer', textContent: 'Google app passwords' }), '. Not your normal password. It needs 2-Step Verification.')),
+    E('label', { className: 'w' }, 'Send new orders to', E('input', { name: 'mail_to', value: s.mail_to.replace(/,/g, ', '), placeholder: 'you@gmail.com, partner@gmail.com' }), hint('Up to 3 addresses.')),
+    E('div', { className: 'w' }, E('button', { className: 'go', textContent: 'Save and send a test' })), m2)
+  return [E('h2', { textContent: 'Settings' }), form, E('h2', { textContent: 'Order alerts' }), alertBox(), E('h2', { textContent: 'Order emails' }), mail]
 }
 if (T) start()

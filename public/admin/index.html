@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="robots" content="noindex"/><link rel="icon" href="/icon.svg"/>
-<title>Zarbaft admin</title>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="robots" content="noindex"/><link rel="icon" href="/icon.svg"/><link rel="manifest" href="/admin/manifest.webmanifest"/><link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<title>Zarqoon admin</title>
 <style>
 [hidden]{display:none!important}*{box-sizing:border-box}
-:root{--ink:#241a16;--mut:#6b5d53;--line:#dccfbb;--ruby:#7a1230;--bg:#f7f1e7;--card:#fffdf9}
+:root{--ink:#241a16;--mut:#6b5d53;--line:#dccfbb;--ruby:#6d1730;--bg:#f7f1e7;--card:#fffdf9}
 body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}h1,h2,h3,p{margin:0}
 button,select,input,textarea,.btn{font:inherit;color:inherit;background:var(--card);border:1px solid #b9aa95;border-radius:3px;padding:9px 13px;min-height:42px}button,.btn{cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 button.go{background:var(--ruby);border-color:var(--ruby);color:#fff;font-weight:600}button:disabled{opacity:.5}button.txt{border:0;background:none;text-decoration:underline;padding:6px 0}:focus-visible{outline:2px solid var(--ruby);outline-offset:2px}
@@ -11,15 +11,16 @@ button.go{background:var(--ruby);border-color:var(--ruby);color:#fff;font-weight
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}.bar{max-width:1080px;margin:auto;display:flex;align-items:center;gap:14px;padding:12px 18px}.bar h1{font-size:19px;margin-right:auto}
 nav{max-width:1080px;margin:auto;display:flex;gap:4px;overflow-x:auto;padding:0 12px}nav button{border:0;background:none;border-bottom:3px solid transparent;border-radius:0;white-space:nowrap}nav button.on{border-color:var(--ruby);font-weight:600}
 main{max-width:1080px;margin:auto;padding:20px 18px 80px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}.mut{color:var(--mut)}.small{font-size:13px;font-weight:400}.bar button,.bar .btn{white-space:nowrap}.err{color:#9c1c1c}.ok{color:#2f5d3a}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 26px}.tile,.o,.f{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px}.tile b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
-.o{margin-bottom:12px}.o.new{border-color:var(--ruby)}.items{margin:10px 0;padding:10px 0;border-block:1px solid var(--line)}.o input{width:170px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 26px}.tile,.o,.f,.box{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px}.tile b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+.o,.box{margin-bottom:12px}.o.new{border-color:var(--ruby)}.items{margin:10px 0;padding:10px 0;border-block:1px solid var(--line)}.o input{width:170px}
 label{display:block;font-weight:600;font-size:14px}label input,label textarea,label select{display:block;width:100%;font-weight:400;margin-top:4px;font-size:16px}label.ck{display:flex;gap:9px;align-items:center;font-weight:400}label.ck input{width:19px;min-height:19px;height:19px;margin:0}
 .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}.f .w{grid-column:1/-1}
 .p{display:grid;grid-template-columns:52px 1fr auto auto;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.p img,.ph img{width:52px;height:65px;object-fit:cover;background:#ece2d3}.ph{display:flex;gap:10px;flex-wrap:wrap}.ph div{text-align:center}.ph img{width:76px;height:95px;display:block}
+#toasts{position:fixed;z-index:9;right:16px;bottom:16px;left:16px;display:grid;gap:10px;justify-items:end;pointer-events:none}.toast{pointer-events:auto;width:min(420px,100%);display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--ruby);border-left-width:5px;border-radius:4px;padding:12px 14px;box-shadow:0 12px 30px rgba(40,10,16,.22)}.toast b{flex:1}.n{margin-left:7px;min-width:20px;padding:0 6px;border-radius:10px;background:var(--ruby);color:#fff;font:600 12px/20px system-ui;text-align:center}.alerts .sp>div:first-child{flex:1 1 260px}
 h2{font-size:21px;margin-bottom:14px}h3{font-size:16px;margin:22px 0 8px}
 @media(max-width:640px){nav{display:grid;grid-template-columns:repeat(3,1fr)}.o input{flex:1}.p{grid-template-columns:52px 1fr auto}.p .pr{display:none}}
 @media print{body *{visibility:hidden}.printing,.printing *{visibility:visible}.printing{position:absolute;inset:0 0 auto;border:0}.printing .np{display:none}}
 </style></head><body>
-<form id="login"><h1>Zarbaft admin</h1><label>Password<input id="pw" type="password" autocomplete="current-password" required/></label><button class="go">Sign in</button><p class="err" id="le" role="alert"></p></form>
-<div id="app" hidden><header><div class="bar"><h1>Zarbaft admin</h1><a class="btn" href="/" target="_blank">View shop</a><button id="out">Sign out</button></div><nav id="tabs"></nav></header><main id="m"></main></div>
+<form id="login"><h1>Zarqoon admin</h1><label>Password<input id="pw" type="password" autocomplete="current-password" required/></label><button class="go">Sign in</button><p class="err" id="le" role="alert"></p></form>
+<div id="app" hidden><header><div class="bar"><h1>Zarqoon admin</h1><a class="btn" href="/" target="_blank">View shop</a><button id="out">Sign out</button></div><nav id="tabs"></nav></header><main id="m"></main><div id="toasts" role="status" aria-live="polite"></div></div>
 <script src="/admin/admin.js"></script></body></html>

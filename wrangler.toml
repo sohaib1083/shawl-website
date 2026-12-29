@@ -2,6 +2,9 @@ name = "zarbaft"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-10-08"
 
+[vars]
+SITE_URL = "https://zarqoon-preview.vercel.app"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "zarbaft"

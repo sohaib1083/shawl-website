@@ -1,71 +1,52 @@
 import { useEffect, useRef, useState } from 'react'
-import { useTitle, wa, rs, type Store } from './lib'
-import { A, Card, Pic } from './ui'
-import { Silk } from './Silk'
-import { SCENES } from './Scenes'
+import { rs, useTitle, wa, type Store } from './lib'
+import { A, Card } from './ui'
+import { Cloth, cloth } from './Cloth'
+import { Mark, playTitle, Title } from './Title'
+import { OneShot } from './OneShot'
 
-const CHAPTERS = [
-  { h: 'The fibre', t: 'It starts with wool, combed soft and spun fine. The finer the thread, the lighter and warmer the shawl.' },
-  { h: 'The loom', t: 'Thread by thread, the cloth grows. A woven border is drawn in as the weaver goes.' },
-  { h: 'The needle', t: 'Then the embroidery: leaf, paisley, vine. This is where a shawl gets its character.' },
-  { h: 'The doorstep', t: 'Folded, packed and brought to you, anywhere in Pakistan. Pay when it arrives.' },
-]
+// The five Husun photos taken in front of the same curtain, so side by side they read as one scene.
+const LINEUP = ['husun-beige', 'husun-navy', 'husun-red', 'husun-camel', 'husun-black']
 
 export function Home({ s, onAdd }: { s: Store; onAdd: (id: string) => void }) {
-  useTitle('Shawls delivered across Pakistan')
-  const [pal, setPal] = useState(0), [on, setOn] = useState(true), [slide, setSlide] = useState(0)
-  const cine = useRef<HTMLDivElement>(null)
-  const inStock = s.products.filter(p => p.photos.length && p.stock !== 0)
-  const hero = (inStock.length ? inStock : s.products).slice(0, 5)
-  const cats = [...new Map(s.products.map(p => [p.category, p])).values()]
-  const n = hero.length
-
-  useEffect(() => { // silk runs only while it can be seen; its colour follows the story
-    const seen = new Set<Element>()
-    const a = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)); setOn(seen.size > 0) })
-    document.querySelectorAll('[data-silk]').forEach(e => a.observe(e))
-    const b = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setPal(+(e.target as HTMLElement).dataset.pal!) }), { rootMargin: '-45% 0px -45% 0px' })
-    document.querySelectorAll('[data-pal]').forEach(e => b.observe(e))
-    const c = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('live', e.isIntersecting)))
-    document.querySelectorAll('.scene').forEach(e => c.observe(e))
-    return () => { a.disconnect(); b.disconnect(); c.disconnect() }
+  useTitle('Winter shawls')
+  const [title, setTitle] = useState(playTitle), strip = useRef<HTMLDivElement>(null)
+  const of = (g: string) => s.products.filter(p => p.grp === g), husun = of('Husun'), rukhsar = of('Rukhsar'), t = s.settings
+  if (title && cloth.cover !== 1 && cloth.to !== 1) { cloth.cover = cloth.to = 1 }
+  useEffect(() => { document.documentElement.classList.toggle('titling', title); return () => document.documentElement.classList.remove('titling') }, [title])
+  useEffect(() => { // the shawl hangs behind the models, and covers the screen again under the end credits
+    const seen = new Set<Element>(), hero = document.querySelector('.hero')!, end = document.querySelector('.credits')!
+    const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)); cloth.on = seen.size > 0
+      if (!document.documentElement.classList.contains('titling')) { const c = seen.has(end) && !seen.has(hero) ? 1 : 0; if (seen.size) { cloth.cover = cloth.to = c; cloth.pad = c } } })
+    io.observe(hero); io.observe(end); return () => { io.disconnect(); cloth.on = true; cloth.cover = cloth.to = cloth.pad = 0 }
   }, [])
-  useEffect(() => {
-    if (n < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const t = setInterval(() => { if (!document.hidden) setSlide(x => (x + 1) % n) }, 5000); return () => clearInterval(t)
-  }, [n])
-  const now = hero[slide % Math.max(1, n)]
+  const slide = (d: number) => strip.current!.scrollBy({ left: d * strip.current!.clientWidth * .7, behavior: 'smooth' })
+  const low = (l: typeof husun) => l.length ? rs(Math.min(...l.map(p => p.price))) : ''
 
-  return <div ref={cine}>
-    <Silk pal={pal} active={on} />
-    <section className="hero" data-silk data-pal="0">
-      <div className="herotxt">
-        <h1><span><b>Wrapped in</b></span><span><b>a thousand</b></span><span><b>threads.</b></span></h1>
-        <p>Pashmina, wool and embroidered shawls for weddings, winters and every day between. Pay cash when it reaches your door.</p>
-        <div className="btns"><A to="/shop" className="btn">Shop all shawls</A><a className="btn line" href="#story" onClick={e => { e.preventDefault(); document.getElementById('story')!.scrollIntoView({ behavior: 'smooth' }) }}>How a shawl is made</a></div>
-      </div>
-      <div className="heropic">{hero.map((p, i) => (i === slide || i === (slide + 1) % n || i === (slide + n - 1) % n) && <div key={p.id} className={i === slide ? 'on' : ''}><Pic p={p} eager={i === 0} /></div>)}
-        {now && <A to={'/product/' + now.id} className="herotag"><span>{now.name}</span><span>{rs(now.price)}</span></A>}</div>
+  return <main className="film">
+    <Cloth />{title && <Title done={() => setTitle(false)} />}
+    <section className="hero">
+      <h1><span><b>Woven</b></span><span><b><i>for</i> winter</b></span></h1>
+      <img className="models" src="/models.webp" alt="A man in a black dhussa sits beside a woman in a burgundy paisley shawl" width={1002} height={1387} fetchPriority="high" />
+      <div className="lead"><p>Wool, semi wool and silk blend shawls for men and women. Pay cash when your parcel arrives.</p><div className="btns"><A to="/shop" className="btn">See all shawls</A><a className="btn line" href="#shahi" onClick={e => { e.preventDefault(); document.getElementById('shahi')?.scrollIntoView({ behavior: 'smooth' }) }}>Watch the film</a></div></div>
     </section>
+
+    <OneShot list={of('Shahi')} onAdd={onAdd} />
+
+    {husun.length > 0 && <section className="chapter husun">
+      <div className="aperture lineup">{LINEUP.flatMap(id => husun.filter(p => p.id === id)).map(p => <A key={p.id} to={'/product/' + p.id}><img src={p.photos[0]} alt={p.name} width={1200} height={1200} loading="lazy" /><span><i className="dia" style={{ '--c': p.swatch, background: p.swatch } as React.CSSProperties} />{p.colour}</span></A>)}</div>
+      <div className="wrap chead"><span className="ur" lang="ur" aria-hidden="true">حسن</span><div><h2>Husun</h2><p>Silk blend with woven stripes and a long fringe, in {husun.length} colours. From {low(husun)}.</p></div><div className="arrows"><button className="iconbtn box" aria-label="Back" onClick={() => slide(-1)}>←</button><button className="iconbtn box" aria-label="More" onClick={() => slide(1)}>→</button></div></div>
+      <div className="strip" ref={strip} tabIndex={0} role="group" aria-label="Husun colours">{husun.map(p => <Card key={p.id} p={p} s={s} onAdd={onAdd} />)}</div>
+    </section>}
+
+    {rukhsar.length > 0 && <section className="chapter rukhsar">
+      <div className="courtyard"><img src="/shawls/rukhsar-golden.jpg" alt="A man in a golden wool dhussa in a courtyard with bougainvillea" width={1200} height={1200} loading="lazy" /><div><span className="ur" lang="ur" aria-hidden="true">رخسار</span><h2>Rukhsar</h2><p>Soft, warm wool, 50 x 106 inches, with a light jhaalar on two sides. From {low(rukhsar)}.</p></div></div>
+      <div className="wrap"><div className="grid five">{rukhsar.map(p => <Card key={p.id} p={p} s={s} onAdd={onAdd} />)}</div></div>
+    </section>}
     <div className="kinara" aria-hidden="true" />
 
-    <section className="wrap solid">
-      <div className="sechead"><h2>New this winter</h2><A to="/shop" className="link">See all {s.products.length} shawls</A></div>
-      <div className="grid">{s.products.slice(0, 8).map(p => <Card key={p.id} p={p} s={s} onAdd={onAdd} />)}</div>
-      <div className="sechead"><h2>Shop by occasion</h2></div>
-      <div className="cats">{cats.map(p => <A key={p.category} to={'/shop?type=' + encodeURIComponent(p.category)}><Pic p={p} /><span>{p.category}</span></A>)}</div>
-    </section>
-    <div className="kinara" aria-hidden="true" />
-
-    <section className="story" id="story">
-      {CHAPTERS.map((c, i) => { const Scene = SCENES[i]!; return <div className="chap" data-silk data-pal={i} key={c.h}><div><h2>{c.h}</h2><p>{c.t}</p></div><div className="scene"><Scene /></div></div> })}
-    </section>
-    <div className="kinara" aria-hidden="true" />
-
-    <section className="solid"><div className="wrap custom">
-      <div><h2>Want one made for you?</h2><p>Tell us the colour, the border or a name to stitch. We reply on WhatsApp with a price before you decide.</p>
-        <a className="btn" href={wa(s.settings, 'Hello, I would like a custom shawl.')} target="_blank" rel="noreferrer">Ask on WhatsApp</a></div>
-      {s.products[4] && <Pic p={s.products[4]} />}
-    </div></section>
-  </div>
+    <section className="credits" aria-label="Delivery, payment and help"><Mark className="mark" /><p className="tag">Compliments follow you</p>
+      <dl><dt>Delivery</dt><dd>All over Pakistan, {rs(t.deliveryFee)}{t.freeOver > 0 && <>. Free over {rs(t.freeOver)}</>}</dd><dt>Payment</dt><dd>Cash when your parcel arrives</dd><dt>Orders</dt><dd>Confirmed on WhatsApp, with a tracking number</dd><dt>Care</dt><dd><A to="/help#care">How to wash and store your shawl</A></dd><dt>Questions</dt><dd><a href={wa(t, 'Hello, I have a question about a shawl.')} target="_blank" rel="noreferrer">Message us on WhatsApp</a></dd></dl>
+      <A to="/shop" className="btn cream">See all shawls</A></section>
+  </main>
 }

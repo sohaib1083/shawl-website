@@ -3,6 +3,7 @@ import { useStore, useUrl, wa } from './lib'
 import { A, Drawer, Icon } from './ui'
 import { Home } from './Home'
 import { Missing, Product, Saved, Shop } from './Shop'
+import { Updates } from './alerts'
 import { Bag, Checkout, Help, OrderPage, Orders } from './Orders'
 
 export default function App() {
@@ -12,23 +13,24 @@ export default function App() {
   const [, page = '', id = ''] = path.replace(/\/$/, '').split('/')
   const onAdd = (x: string, n = 1) => { s.add(x, n); setBag(true) }
   useEffect(() => { setMenu(false) }, [url])
-  const links = <><A to="/shop">Shop</A><A to="/shop?type=Wedding">Wedding</A><A to="/shop?type=Gents">Gents</A><A to="/orders">Track order</A><A to="/help">Help</A></>
+  const links = <><A to="/shop">All shawls</A><A to="/shop?type=Women">Women</A><A to="/shop?type=Men">Men</A><A to="/orders">Track order</A><A to="/help">Help</A></>
   return <>
     <a className="skip" href="#main">Skip to content</a>
     {s.settings.announcement && <p className="ann">{s.settings.announcement}</p>}
     <header className="head"><button className="iconbtn menu" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}><Icon n={menu ? 'x' : 'menu'} /></button>
-      <A to="/" className="logo" aria-label="Zarbaft, home">Zarbaft</A><nav className={menu ? 'open' : ''} aria-label="Main">{links}</nav>
-      <div className="tools"><A to="/shop" className="iconbtn" aria-label="Search"><Icon n="search" /></A><A to="/orders" className="iconbtn" aria-label="My orders"><Icon n="box" /></A><A to="/saved" className="iconbtn" aria-label={`Saved shawls, ${s.saved.length}`}><Icon n="heart" />{s.saved.length > 0 && <b>{s.saved.length}</b>}</A>
+      <A to="/" className="logo" aria-label="Zarqoon, home"><img src="/logo.webp" alt="" width={440} height={198} /></A><nav className={menu ? 'open' : ''} aria-label="Main">{links}</nav>
+      <div className="tools"><A to="/shop" className="iconbtn" aria-label="Search"><Icon n="search" /></A><A to="/orders" className="iconbtn" aria-label={s.news.length ? `My orders, ${s.news.length} with news` : 'My orders'}><Icon n="box" />{s.news.length > 0 && <b>{s.news.length}</b>}</A><A to="/saved" className="iconbtn" aria-label={`Saved shawls, ${s.saved.length}`}><Icon n="heart" />{s.saved.length > 0 && <b>{s.saved.length}</b>}</A>
         <button className="iconbtn" aria-label={`Bag, ${s.count} items`} onClick={() => setBag(true)}><Icon n="bag" />{s.count > 0 && <b key={s.count}>{s.count}</b>}</button></div></header>
     <div id="main" key={page + id}><Guard>
       {page === '' ? <Home s={s} onAdd={onAdd} /> : page === 'shop' ? <Shop s={s} q={q} onAdd={onAdd} /> : page === 'product' ? <Product s={s} id={id} onAdd={onAdd} /> : page === 'checkout' ? <Checkout s={s} />
         : page === 'order' && id ? <OrderPage s={s} id={id.toUpperCase()} q={q} /> : page === 'orders' || page === 'track' ? <Orders s={s} /> : page === 'saved' ? <Saved s={s} onAdd={onAdd} /> : page === 'help' ? <Help s={s} /> : <Missing what="This page does not exist." />}
     </Guard></div>
-    <footer className="foot"><div className="kinara" aria-hidden="true" /><div className="wrap"><div><b className="logo">Zarbaft</b><p>Shawls delivered across Pakistan.</p></div>
+    <footer className="foot"><div className="kinara" aria-hidden="true" /><div className="wrap"><div><img src="/logo.webp" alt="Zarqoon" width={440} height={198} loading="lazy" /><p>Winter shawls, delivered across Pakistan.</p></div>
       <nav aria-label="Shop links"><A to="/shop">All shawls</A><A to="/saved">Saved</A><A to="/orders">Track order</A></nav>
-      <nav aria-label="Help links"><A to="/help#delivery">Delivery</A><A to="/help#returns">Exchange and returns</A><A to="/help#privacy">Privacy</A><A to="/help#contact">Contact</A></nav>
-      <p className="mut">© {new Date().getFullYear()} Zarbaft</p></div></footer>
-    {page !== 'checkout' && <a className={'wabtn' + (page === '' || page === 'product' ? '' : ' away')} href={wa(s.settings, 'Hello, I have a question.')} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"><Icon n="chat" /></a>}
+      <nav aria-label="Help links"><A to="/help#delivery">Delivery</A><A to="/help#returns">Exchange and returns</A><A to="/help#privacy">Privacy</A><A to="/help#contact">Contact</A><a href="https://instagram.com/zarqoonofficial.pk" target="_blank" rel="noreferrer">Instagram</a></nav>
+      <p className="mut">© {new Date().getFullYear()} Zarqoon</p></div></footer>
+    {page !== 'checkout' && <a className={'wabtn' + (page === 'product' ? '' : ' away')} href={wa(s.settings, 'Hello, I have a question.')} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"><Icon n="chat" /></a>}
+    <Updates s={s} />
     <Drawer open={bag} onClose={() => setBag(false)} title="Your bag"><Bag s={s} close={() => setBag(false)} /></Drawer>
   </>
 }

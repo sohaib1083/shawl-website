@@ -2,4 +2,4 @@ User-agent: *
 Disallow: /admin/
 Disallow: /api/
 Disallow: /order/
-Sitemap: https://zarbaft.pages.dev/sitemap.xml
+Sitemap: https://zarqoon-preview.vercel.app/sitemap.xml

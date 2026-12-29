@@ -1,146 +1,306 @@
 [
  {
-  "id": "noor-pashmina",
-  "name": "Noor Pashmina",
-  "category": "Pashmina",
-  "price": 14500,
-  "blurb": "Featherlight, soft against the skin, warm without weight. Hand-finished edges.",
-  "fabric": "Pashmina blend",
-  "size": "70 x 200 cm",
+  "id": "shahi-white",
+  "name": "Zarqoon e Shahi White",
+  "category": "Men",
+  "grp": "Shahi",
+  "colour": "White",
+  "swatch": "#ece7e6",
+  "price": 2299,
+  "blurb": "A semi wool dhussa with a patterned woven stripe along the border and a short fringe.",
+  "fabric": "Semi wool",
+  "size": "48 x 100 in",
+  "care": "Gentle hand wash in cold water",
   "photos": [
-   "/shawls/noor-pashmina.jpg"
+   "/shawls/shahi-white.jpg"
   ]
  },
  {
-  "id": "shehzadi-wedding",
-  "name": "Shehzadi Zari Wrap",
-  "category": "Wedding",
-  "price": 18900,
-  "blurb": "Gold zari border on deep ruby. Made for the walk to the stage.",
-  "fabric": "Silk wool, zari",
-  "size": "90 x 220 cm",
+  "id": "shahi-grey",
+  "name": "Zarqoon e Shahi Grey",
+  "category": "Men",
+  "grp": "Shahi",
+  "colour": "Grey",
+  "swatch": "#6e6d70",
+  "price": 2299,
+  "blurb": "A semi wool dhussa with a patterned woven stripe along the border and a short fringe.",
+  "fabric": "Semi wool",
+  "size": "40 x 80 in",
+  "care": "Gentle hand wash in cold water",
   "photos": [
-   "/shawls/shehzadi-wedding.jpg"
+   "/shawls/shahi-grey.jpg"
   ]
  },
  {
-  "id": "chinar-kashmiri",
-  "name": "Chinar Kashmiri Embroidery",
-  "category": "Embroidered",
-  "price": 12900,
-  "blurb": "Fine needle chinar leaves worked by hand along the whole border.",
-  "fabric": "Fine wool",
-  "size": "80 x 200 cm",
+  "id": "shahi-rust",
+  "name": "Zarqoon e Shahi Rust",
+  "category": "Men",
+  "grp": "Shahi",
+  "colour": "Rust",
+  "swatch": "#a36c48",
+  "price": 2299,
+  "blurb": "A semi wool dhussa with a patterned woven stripe along the border and a short fringe.",
+  "fabric": "Semi wool",
+  "size": "40 x 80 in",
+  "care": "Gentle hand wash in cold water",
   "photos": [
-   "/shawls/chinar-kashmiri.jpg"
+   "/shawls/shahi-rust.jpg"
   ]
  },
  {
-  "id": "midnight-jamawar",
-  "name": "Midnight Jamawar",
-  "category": "Pashmina",
-  "price": 16900,
-  "blurb": "Dense woven paisley in midnight blue and antique gold.",
-  "fabric": "Jamawar weave",
-  "size": "75 x 200 cm",
+  "id": "shahi-brown",
+  "name": "Zarqoon e Shahi Brown",
+  "category": "Men",
+  "grp": "Shahi",
+  "colour": "Brown",
+  "swatch": "#5f4634",
+  "price": 2299,
+  "blurb": "A semi wool dhussa with a patterned woven stripe along the border and a short fringe.",
+  "fabric": "Semi wool",
+  "size": "40 x 80 in",
+  "care": "Gentle hand wash in cold water",
   "photos": [
-   "/shawls/midnight-jamawar.jpg"
+   "/shawls/shahi-brown.jpg"
   ]
  },
  {
-  "id": "saffron-phulkari",
-  "name": "Saffron Phulkari",
-  "category": "Embroidered",
-  "price": 7900,
-  "blurb": "Bright geometric phulkari stitching. Happy on a grey winter day.",
-  "fabric": "Cotton wool",
-  "size": "85 x 210 cm",
+  "id": "shahi-black",
+  "name": "Zarqoon e Shahi Black",
+  "category": "Men",
+  "grp": "Shahi",
+  "colour": "Black",
+  "swatch": "#19171a",
+  "price": 2299,
+  "blurb": "A semi wool dhussa with a patterned woven stripe along the border and a short fringe.",
+  "fabric": "Semi wool",
+  "size": "40 x 80 in",
+  "care": "Gentle hand wash in cold water",
   "photos": [
-   "/shawls/saffron-phulkari.jpg"
+   "/shawls/shahi-black.jpg"
   ]
  },
  {
-  "id": "ivory-bridal",
-  "name": "Ivory Bridal Wrap",
-  "category": "Wedding",
-  "price": 21500,
-  "blurb": "Ivory with soft gold jaali work. Light enough to wear all evening.",
+  "id": "shahi-beige",
+  "name": "Zarqoon e Shahi Beige",
+  "category": "Men",
+  "grp": "Shahi",
+  "colour": "Beige",
+  "swatch": "#c2af90",
+  "price": 2299,
+  "blurb": "A semi wool dhussa with a patterned woven stripe along the border and a short fringe.",
+  "fabric": "Semi wool",
+  "size": "40 x 80 in",
+  "care": "Gentle hand wash in cold water",
+  "photos": [
+   "/shawls/shahi-beige.jpg"
+  ]
+ },
+ {
+  "id": "shahi-olive",
+  "name": "Zarqoon e Shahi Olive",
+  "category": "Men",
+  "grp": "Shahi",
+  "colour": "Olive",
+  "swatch": "#5f5843",
+  "price": 2299,
+  "blurb": "A semi wool dhussa with a patterned woven stripe along the border and a short fringe.",
+  "fabric": "Semi wool",
+  "size": "40 x 80 in",
+  "care": "Gentle hand wash in cold water",
+  "photos": [
+   "/shawls/shahi-olive.jpg"
+  ]
+ },
+ {
+  "id": "husun-red",
+  "name": "Zarqoon e Husun Red",
+  "category": "Women",
+  "grp": "Husun",
+  "colour": "Red",
+  "swatch": "#5a1230",
+  "price": 1999,
+  "blurb": "A silk blend shawl with contrast stripes woven through and a long fringe.",
   "fabric": "Silk blend",
-  "size": "90 x 220 cm",
+  "size": "48 x 100 in",
+  "care": "Dry clean only",
   "photos": [
-   "/shawls/ivory-bridal.jpg"
+   "/shawls/husun-red.jpg"
   ]
  },
  {
-  "id": "sage-everyday",
-  "name": "Sage Everyday Wool",
-  "category": "Everyday Wool",
-  "price": 4200,
-  "blurb": "A plain sage wool shawl with a woven border. Throw it on and go.",
-  "fabric": "Merino wool",
-  "size": "80 x 200 cm",
+  "id": "husun-navy",
+  "name": "Zarqoon e Husun Navy",
+  "category": "Women",
+  "grp": "Husun",
+  "colour": "Navy",
+  "swatch": "#1c2145",
+  "price": 1999,
+  "blurb": "A silk blend shawl with contrast stripes woven through and a long fringe.",
+  "fabric": "Silk blend",
+  "size": "48 x 100 in",
+  "care": "Dry clean only",
   "photos": [
-   "/shawls/sage-everyday.jpg"
+   "/shawls/husun-navy.jpg"
   ]
  },
  {
-  "id": "charcoal-gents",
-  "name": "Charcoal Gents Shawl",
-  "category": "Gents",
-  "price": 6900,
-  "blurb": "Heavy charcoal wool with a simple tonal stripe. Warm at the mosque and the office.",
-  "fabric": "Heavy wool",
-  "size": "100 x 230 cm",
+  "id": "husun-camel",
+  "name": "Zarqoon e Husun Camel",
+  "category": "Women",
+  "grp": "Husun",
+  "colour": "Camel",
+  "swatch": "#a98645",
+  "price": 1999,
+  "blurb": "A silk blend shawl with contrast stripes woven through and a long fringe.",
+  "fabric": "Silk blend",
+  "size": "48 x 100 in",
+  "care": "Dry clean only",
   "photos": [
-   "/shawls/charcoal-gents.jpg"
+   "/shawls/husun-camel.jpg"
   ]
  },
  {
-  "id": "rose-kani",
-  "name": "Rose Kani Weave",
-  "category": "Pashmina",
-  "price": 24500,
-  "blurb": "Slow kani weaving in dusty rose. One shawl takes weeks to make.",
-  "fabric": "Kani weave",
-  "size": "70 x 200 cm",
+  "id": "husun-black",
+  "name": "Zarqoon e Husun Black",
+  "category": "Women",
+  "grp": "Husun",
+  "colour": "Black",
+  "swatch": "#1a1a1c",
+  "price": 1999,
+  "blurb": "A silk blend shawl with contrast stripes woven through and a long fringe.",
+  "fabric": "Silk blend",
+  "size": "48 x 100 in",
+  "care": "Dry clean only",
   "photos": [
-   "/shawls/rose-kani.jpg"
+   "/shawls/husun-black.jpg"
   ]
  },
  {
-  "id": "indigo-block",
-  "name": "Indigo Block Print",
-  "category": "Everyday Wool",
-  "price": 4900,
-  "blurb": "Hand block printed florals on soft indigo wool.",
-  "fabric": "Printed wool",
-  "size": "80 x 200 cm",
+  "id": "husun-beige",
+  "name": "Zarqoon e Husun Beige",
+  "category": "Women",
+  "grp": "Husun",
+  "colour": "Beige",
+  "swatch": "#cdb898",
+  "price": 1999,
+  "blurb": "A silk blend shawl with contrast stripes woven through and a long fringe.",
+  "fabric": "Silk blend",
+  "size": "48 x 100 in",
+  "care": "Dry clean only",
   "photos": [
-   "/shawls/indigo-block.jpg"
+   "/shawls/husun-beige.jpg"
   ]
  },
  {
-  "id": "camel-gents",
-  "name": "Camel Wool Gents Wrap",
-  "category": "Gents",
-  "price": 7400,
-  "blurb": "Classic camel with a woven check border. Gifts well.",
-  "fabric": "Heavy wool",
-  "size": "100 x 230 cm",
+  "id": "husun-grey",
+  "name": "Zarqoon e Husun Grey",
+  "category": "Women",
+  "grp": "Husun",
+  "colour": "Grey",
+  "swatch": "#6b5f57",
+  "price": 1999,
+  "blurb": "A silk blend shawl with contrast stripes woven through and a long fringe.",
+  "fabric": "Silk blend",
+  "size": "48 x 100 in",
+  "care": "Dry clean only",
   "photos": [
-   "/shawls/camel-gents.jpg"
+   "/shawls/husun-grey.jpg"
   ]
  },
  {
-  "id": "peacock-sozni",
-  "name": "Peacock Sozni",
-  "category": "Embroidered",
-  "price": 15900,
-  "blurb": "Teal sozni embroidery in thread colours that catch the light.",
-  "fabric": "Fine wool",
-  "size": "80 x 200 cm",
+  "id": "husun-olive",
+  "name": "Zarqoon e Husun Olive",
+  "category": "Women",
+  "grp": "Husun",
+  "colour": "Olive",
+  "swatch": "#5a5643",
+  "price": 1999,
+  "blurb": "A silk blend shawl with contrast stripes woven through and a long fringe.",
+  "fabric": "Silk blend",
+  "size": "48 x 100 in",
+  "care": "Dry clean only",
   "photos": [
-   "/shawls/peacock-sozni.jpg"
+   "/shawls/husun-olive.jpg"
+  ]
+ },
+ {
+  "id": "rukhsar-golden",
+  "name": "Zarqoon e Rukhsar Golden",
+  "category": "Men",
+  "grp": "Rukhsar",
+  "colour": "Golden",
+  "swatch": "#dcb388",
+  "price": 3999,
+  "blurb": "Premium wool, soft, warm and comfortable. Self embossed strips on the borders and a light jhaalar on two sides.",
+  "fabric": "Wool",
+  "size": "50 x 106 in",
+  "care": "Gentle hand wash in cold water",
+  "photos": [
+   "/shawls/rukhsar-golden.jpg"
+  ]
+ },
+ {
+  "id": "rukhsar-camel",
+  "name": "Zarqoon e Rukhsar Camel",
+  "category": "Men",
+  "grp": "Rukhsar",
+  "colour": "Camel",
+  "swatch": "#a98a63",
+  "price": 3999,
+  "blurb": "Premium wool, soft, warm and comfortable. Self embossed strips on the borders and a light jhaalar on two sides.",
+  "fabric": "Wool",
+  "size": "50 x 106 in",
+  "care": "Gentle hand wash in cold water",
+  "photos": [
+   "/shawls/rukhsar-camel.jpg"
+  ]
+ },
+ {
+  "id": "rukhsar-white",
+  "name": "Zarqoon e Rukhsar White",
+  "category": "Men",
+  "grp": "Rukhsar",
+  "colour": "White",
+  "swatch": "#efe9df",
+  "price": 4000,
+  "blurb": "Premium wool, soft, warm and comfortable. Self embossed strips on the borders and a light jhaalar on two sides.",
+  "fabric": "Wool",
+  "size": "50 x 106 in",
+  "care": "Gentle hand wash in cold water",
+  "photos": [
+   "/shawls/rukhsar-white.jpg"
+  ]
+ },
+ {
+  "id": "rukhsar-black",
+  "name": "Zarqoon e Rukhsar Black",
+  "category": "Men",
+  "grp": "Rukhsar",
+  "colour": "Black",
+  "swatch": "#151416",
+  "price": 3999,
+  "blurb": "Premium wool, soft, warm and comfortable. Self embossed strips on the borders and a light jhaalar on two sides.",
+  "fabric": "Wool",
+  "size": "50 x 106 in",
+  "care": "Gentle hand wash in cold water",
+  "photos": [
+   "/shawls/rukhsar-black.jpg"
+  ]
+ },
+ {
+  "id": "rukhsar-olive",
+  "name": "Zarqoon e Rukhsar Olive",
+  "category": "Men",
+  "grp": "Rukhsar",
+  "colour": "Olive",
+  "swatch": "#7c8555",
+  "price": 3999,
+  "blurb": "Premium wool, soft, warm and comfortable. Self embossed strips on the borders and a light jhaalar on two sides.",
+  "fabric": "Wool",
+  "size": "50 x 106 in",
+  "care": "Gentle hand wash in cold water",
+  "photos": [
+   "/shawls/rukhsar-olive.jpg"
   ]
  }
 ]
